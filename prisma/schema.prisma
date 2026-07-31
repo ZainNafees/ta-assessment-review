@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Stage {
+  APPLIED
+  SCREENING
+  ASSESSMENT
+  REVIEW
+  DECISION
+}
+
+enum AssessmentStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  SUBMITTED
+  EXPIRED
+}
+
+enum Recommendation {
+  HIRE
+  MAYBE
+  REJECT
+}
+
+model Candidate {
+  id         String      @id @default(cuid())
+  name       String
+  email      String      @unique
+  role       String
+  city       String
+  stage      Stage
+  createdAt  DateTime    @default(now())
+  assessment Assessment?
+  reviews    Review[]
+
+  // Composite index for the most common list filter combination
+  @@index([role, city, stage])
+}
+
+model Assessment {
+  id            String            @id @default(cuid())
+  candidateId   String            @unique
+  candidate     Candidate         @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  status        AssessmentStatus
+  brief         String
+  screeningJson String
+  cvPath        String
+  submissionUrl String?
+  timeTakenMin  Int?
+  /// Denormalized score for list filtering (updated when a review is saved)
+  score         Int?
+
+  // Status + score range filters on the candidate list
+  @@index([status, score])
+}
+
+model Review {
+  id             String         @id @default(cuid())
+  candidateId    String
+  candidate      Candidate      @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  reviewerName   String
+  score          Int
+  recommendation Recommendation
+  comment        String
+  createdAt      DateTime       @default(now())
+
+  // Detail page timeline: reviews for one candidate ordered by time
+  @@index([candidateId, createdAt])
+}

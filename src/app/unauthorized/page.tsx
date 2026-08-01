@@ -25,7 +25,8 @@ export default async function UnauthorizedPage({
         </p>
         <Link
           href={`/login?from=${encodeURIComponent(from)}`}
-          className="mt-8 inline-flex rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white outline-none hover:bg-[var(--accent-hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
+          className="mt-8 inline-flex cursor-pointer rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold outline-none hover:bg-[var(--accent-hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
+          style={{ color: "#ffffff" }}
         >
           Go to sign-in
         </Link>

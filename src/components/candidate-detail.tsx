@@ -41,7 +41,9 @@ export function CandidateDetail({ candidate }: { candidate: Detail }) {
           {assessment ? (
             <a
               href={`/api/cv/${candidate.id}`}
-              className="mt-1 inline-block text-sm font-medium text-[var(--accent)] underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-block cursor-pointer text-sm font-medium text-[var(--accent)] underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               Open private CV
             </a>

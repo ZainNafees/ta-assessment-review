@@ -1,8 +1,10 @@
+import type { Prisma } from "@prisma/client";
 import {
-  AssessmentStatus,
-  Prisma,
-  Stage,
-} from "@prisma/client";
+  ASSESSMENT_STATUSES,
+  STAGES,
+  type AssessmentStatus,
+  type Stage,
+} from "@/lib/types";
 
 export type CandidateFilters = {
   role?: string;
@@ -13,8 +15,8 @@ export type CandidateFilters = {
   maxScore?: number;
 };
 
-const STAGES = new Set(Object.values(Stage));
-const STATUSES = new Set(Object.values(AssessmentStatus));
+const STAGE_SET = new Set<string>(STAGES);
+const STATUS_SET = new Set<string>(ASSESSMENT_STATUSES);
 
 function parseIntOrUndefined(value: string | undefined): number | undefined {
   if (value === undefined || value === "") return undefined;
@@ -34,9 +36,10 @@ export function parseCandidateFilters(
   const city = get("city")?.trim() || undefined;
   const stageRaw = get("stage");
   const statusRaw = get("status");
-  const stage = stageRaw && STAGES.has(stageRaw as Stage) ? (stageRaw as Stage) : undefined;
+  const stage =
+    stageRaw && STAGE_SET.has(stageRaw) ? (stageRaw as Stage) : undefined;
   const status =
-    statusRaw && STATUSES.has(statusRaw as AssessmentStatus)
+    statusRaw && STATUS_SET.has(statusRaw)
       ? (statusRaw as AssessmentStatus)
       : undefined;
 

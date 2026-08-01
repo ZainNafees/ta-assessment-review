@@ -8,7 +8,6 @@ import {
   verifySessionToken,
 } from "@/lib/auth";
 import { reviewSchema } from "@/lib/review-schema";
-import type { Recommendation } from "@prisma/client";
 
 export type ReviewActionState = {
   ok?: boolean;
@@ -21,7 +20,9 @@ export async function saveReview(
   formData: FormData,
 ): Promise<ReviewActionState> {
   const jar = await cookies();
-  const session = verifySessionToken(jar.get(getSessionCookieName())?.value);
+  const session = await verifySessionToken(
+    jar.get(getSessionCookieName())?.value,
+  );
   if (!session) {
     return { error: "Unauthorized. Please sign in again." };
   }
@@ -57,7 +58,7 @@ export async function saveReview(
         candidateId,
         reviewerName: session.name,
         score,
-        recommendation: recommendation as Recommendation,
+        recommendation,
         comment,
       },
     }),
@@ -71,7 +72,6 @@ export async function saveReview(
     }),
   ]);
 
-  // Fresh scores/recommendations must not stay stale on list or detail
   revalidatePath("/candidates");
   revalidatePath(`/candidates/${candidateId}`);
 

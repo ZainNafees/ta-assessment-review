@@ -1,34 +1,28 @@
-import type { AssessmentStatus, Recommendation, Stage } from "@prisma/client";
+import {
+  ASSESSMENT_STATUSES,
+  STAGES,
+  type AssessmentStatus,
+  type Recommendation,
+  type Stage,
+} from "@/lib/types";
 
-export function formatStage(stage: Stage): string {
+export function formatStage(stage: string): string {
   return stage.charAt(0) + stage.slice(1).toLowerCase().replace("_", " ");
 }
 
-export function formatStatus(status: AssessmentStatus): string {
+export function formatStatus(status: string): string {
   return status
     .split("_")
     .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
     .join(" ");
 }
 
-export function formatRecommendation(rec: Recommendation): string {
+export function formatRecommendation(rec: string): string {
   return rec.charAt(0) + rec.slice(1).toLowerCase();
 }
 
-export const STAGE_OPTIONS: Stage[] = [
-  "APPLIED",
-  "SCREENING",
-  "ASSESSMENT",
-  "REVIEW",
-  "DECISION",
-];
-
-export const STATUS_OPTIONS: AssessmentStatus[] = [
-  "NOT_STARTED",
-  "IN_PROGRESS",
-  "SUBMITTED",
-  "EXPIRED",
-];
+export const STAGE_OPTIONS: Stage[] = [...STAGES];
+export const STATUS_OPTIONS: AssessmentStatus[] = [...ASSESSMENT_STATUSES];
 
 export const ROLE_OPTIONS = [
   "Frontend Engineer",
@@ -44,3 +38,5 @@ export const CITY_OPTIONS = [
   "Berlin",
   "London",
 ];
+
+export type { Recommendation };

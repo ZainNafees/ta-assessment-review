@@ -7,9 +7,7 @@ export const reviewSchema = z.object({
     .int("Score must be a whole number")
     .min(0, "Score must be at least 0")
     .max(100, "Score must be at most 100"),
-  recommendation: z.enum(["HIRE", "MAYBE", "REJECT"], {
-    required_error: "Recommendation is required",
-  }),
+  recommendation: z.enum(["HIRE", "MAYBE", "REJECT"]),
   comment: z
     .string()
     .trim()

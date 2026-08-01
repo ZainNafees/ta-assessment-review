@@ -1,4 +1,5 @@
-import { PrismaClient, Stage, AssessmentStatus, Recommendation } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
+import type { AssessmentStatus, Recommendation, Stage } from "../src/lib/types";
 
 const prisma = new PrismaClient();
 
@@ -46,17 +47,35 @@ const lastNames = [
   "Iqbal", "Berg", "Okoro", "Patel", "Weber", "Shah", "Hassan", "Singh",
 ];
 
+const stages: Stage[] = [
+  "APPLIED",
+  "SCREENING",
+  "ASSESSMENT",
+  "REVIEW",
+  "DECISION",
+];
+
+const statuses: AssessmentStatus[] = [
+  "NOT_STARTED",
+  "IN_PROGRESS",
+  "SUBMITTED",
+  "EXPIRED",
+];
+
 function pick<T>(arr: T[], i: number): T {
   return arr[i % arr.length];
+}
+
+function recommendationFor(score: number): Recommendation {
+  if (score >= 80) return "HIRE";
+  if (score >= 65) return "MAYBE";
+  return "REJECT";
 }
 
 async function main() {
   await prisma.review.deleteMany();
   await prisma.assessment.deleteMany();
   await prisma.candidate.deleteMany();
-
-  const stages = Object.values(Stage);
-  const statuses = Object.values(AssessmentStatus);
 
   for (let i = 0; i < 15; i++) {
     const name = `${firstNames[i]} ${lastNames[i]}`;
@@ -94,15 +113,15 @@ async function main() {
       },
     });
 
-    // Some candidates already have reviewer notes
     if (i % 3 === 0 && score !== null) {
       await prisma.review.create({
         data: {
           candidateId: candidate.id,
           reviewerName: "Sara Reviewer",
           score: Math.min(100, score + 5),
-          recommendation: score >= 80 ? Recommendation.HIRE : score >= 65 ? Recommendation.MAYBE : Recommendation.REJECT,
-          comment: "Solid fundamentals. Would like to see clearer caching rationale in the README.",
+          recommendation: recommendationFor(score),
+          comment:
+            "Solid fundamentals. Would like to see clearer caching rationale in the README.",
         },
       });
     }
@@ -113,14 +132,14 @@ async function main() {
           candidateId: candidate.id,
           reviewerName: "Omar Lead",
           score,
-          recommendation: Recommendation.MAYBE,
-          comment: "Good UX instincts; follow up on N+1 query explanation in the call.",
+          recommendation: "MAYBE",
+          comment:
+            "Good UX instincts; follow up on N+1 query explanation in the call.",
         },
       });
     }
   }
 
-  // Ensure private CV text files exist for the proxy route
   const fs = await import("fs/promises");
   const path = await import("path");
   const cvDir = path.join(process.cwd(), "private-cvs");

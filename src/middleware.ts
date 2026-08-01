@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getSessionCookieName, verifySessionToken } from "@/lib/auth";
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const token = request.cookies.get(getSessionCookieName())?.value;
-  const session = verifySessionToken(token);
+  const session = await verifySessionToken(token);
   const { pathname } = request.nextUrl;
 
   const isProtected =

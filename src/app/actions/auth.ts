@@ -22,7 +22,7 @@ export async function loginAction(
     return { error: "Invalid password. Use the demo password from the README." };
   }
 
-  const token = createSessionToken(name);
+  const token = await createSessionToken(name);
   const jar = await cookies();
   jar.set(getSessionCookieName(), token, {
     httpOnly: true,
@@ -43,7 +43,9 @@ export async function logoutAction(): Promise<void> {
 
 export async function requireReviewer() {
   const jar = await cookies();
-  const session = verifySessionToken(jar.get(getSessionCookieName())?.value);
+  const session = await verifySessionToken(
+    jar.get(getSessionCookieName())?.value,
+  );
   if (!session) {
     redirect("/unauthorized");
   }
